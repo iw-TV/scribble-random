@@ -17,7 +17,7 @@ Always new, impossible to aim, and simple enough to count along with a finger. O
 ```html
 <div id="pad" style="width:300px;height:300px"></div>
 <script type="module">
-  import { scribble } from 'https://cdn.jsdelivr.net/gh/iw-TV/scribble-random@1/src/index.js';
+  import { scribble } from 'https://cdn.jsdelivr.net/gh/iw-TV/scribble-random@dd04dc3714177379c25ba4916e1ab60fbc8cf709/src/index.js';
 
   scribble(document.querySelector('#pad'), s => {
     s.int(1, 6);              // a die
@@ -28,6 +28,8 @@ Always new, impossible to aim, and simple enough to count along with a finger. O
   });
 </script>
 ```
+
+The long code in the link pins the file to one exact version, so it never changes under you.
 
 Or copy `src/index.js` into your project, it is one file. With npm: `npm install github:iw-TV/scribble-random`.
 
