@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>scribble-random</title>
+<meta name="description" content="Fair random numbers people can follow: your scribble plus a surprise, counted around a ring. Small JavaScript library, MIT.">
+<meta property="og:title" content="scribble-random"><meta property="og:description" content="Scribble, count along, get a fair random number."><meta property="og:image" content="https://iw-tv.github.io/scribble-random/preview.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(fonts/familjen-grotesk.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#d5e1d4,#17211c);--ink:light-dark(#1d2a23,#edf3ec);--soft:light-dark(#46574c,#a9bcae);--paper:light-dark(#fbfdfa,#26342c);--field:light-dark(#bfd0bf,#2f4036);--act:light-dark(#93324c,#e890a8);--on:light-dark(#fff,#2a0f18)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Familjen Grotesk",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:8px 16px 20px;display:grid;gap:14px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:20px;line-height:1.15}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:46px;padding:0 14px;background:var(--field);cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between}
+.plain{background:none;color:var(--soft)}
+#lang{font-weight:700;color:var(--ink);padding:0;display:flex;align-items:center;gap:6px}
+svg.ic{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border-radius:12px;position:relative}
+#seg button{background:none;position:relative;padding:0 4px}#seg [aria-pressed=true]{font-weight:700}
+#seg i{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);border-radius:10px;background:var(--paper);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+#pad{position:relative;width:min(100%,340px);aspect-ratio:1;margin:auto;cursor:crosshair;border-radius:50%;user-select:none;-webkit-user-select:none}
+#pad svg{width:100%;height:100%;display:block;overflow:visible}
+#ring circle{fill:var(--field)}#ring text{font:700 20px "Familjen Grotesk",system-ui;text-anchor:middle;fill:var(--ink)}
+#ring .at circle{fill:var(--act)}#ring .at text{fill:var(--on)}
+#line{fill:none;stroke:var(--act);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+#mid{font:700 24px "Familjen Grotesk",system-ui;text-anchor:middle;fill:var(--act)}#mid.big{font-size:92px;fill:var(--ink)}
+#sum{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;text-align:center;align-items:end;background:var(--paper);border-radius:14px;padding:12px 10px}
+#sum b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}#sum span{font-size:14px;color:var(--soft)}#sum i{font-style:normal;font-size:24px;color:var(--soft);align-self:start}
+#proof{display:grid;gap:10px;align-content:start}
+#bars{display:flex;align-items:flex-end;gap:6px;height:150px;position:relative;background:var(--paper);border-radius:14px;padding:14px 12px 28px}
+#bars div{flex:1;background:var(--act);border-radius:4px 4px 0 0;position:relative;min-height:2px;transition:height .5s cubic-bezier(.3,.7,.2,1)}
+#bars div::after{content:attr(data-n);position:absolute;top:100%;left:0;right:0;text-align:center;font-size:14px;line-height:26px;color:var(--soft)}
+.go{background:var(--act);color:var(--on);font-weight:700;min-height:52px}
+.soft{color:var(--soft)}
+footer{display:flex;flex-wrap:wrap;gap:0 8px;margin-left:-14px}footer a{display:flex;align-items:center;min-height:46px;padding:0 14px;color:var(--act);font-weight:700}
+dialog{width:min(100%,560px);max-height:88dvh;border:0;margin:auto auto 0;padding:14px 16px 22px;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0b1510a6}
+dialog .top{display:flex;justify-content:space-between;align-items:center}dialog h3{margin:14px 0 2px;font-size:17px}dialog a{display:flex;align-items:center;min-height:44px;width:fit-content;color:var(--act);font-weight:700}
+@media(min-width:800px){main{grid-template-columns:1fr 1fr;column-gap:48px}header,#intro,footer{grid-column:1/-1}#play{grid-row:3/5}#pad{width:min(100%,420px)}}
+#play{display:grid;gap:14px;align-content:start}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1>scribble-random</h1><button class="plain" id="lang"></button></header>
+<p id="intro" data-i="intro"></p>
+<section id="play"><div id="seg"><i></i><button data-n="2" data-i="coin"></button><button data-n="6" data-i="die"></button><button data-n="12" data-i="twelve"></button></div>
+<div id="pad" role="button"><svg viewBox="0 0 400 400" aria-hidden="true"><g id="ring"></g><path id="line"/><text id="mid" x="200" y="208"></text></svg></div>
+<div id="sum" aria-live="polite"><div><b id="a">–</b><span data-i="stroke"></span></div><i>+</i><div><b id="b">–</b><span data-i="surprise"></span></div><i>=</i><div><b id="c">–</b><span data-i="fields"></span></div></div></section>
+<section id="proof"><h2 data-i="proof"></h2><p class="soft" id="note"></p><div id="bars"></div><button class="go" id="run" data-i="run"></button></section>
+<footer><a href="https://github.com/iw-TV/scribble-random" data-i="code"></a><a href="https://iw-tv.github.io/wortwirbel/" data-i="game"></a><button class="plain" id="legal" data-i="legal"></button></footer>
+</main>
+<dialog id="info" aria-labelledby="lt"><div class="top"><h2 id="lt" data-i="legal"></h2><button class="plain" id="done" data-i="done"></button></div><div id="text"></div></dialog>
+<script type="module">
+import { scribble, count } from './src/index.js';
+const TX={
+intro:['Kritzle in den Kreis. Dein Strich ergibt eine Zahl, das Gerät legt eine Überraschung drauf. So viele Felder wird gezählt.','Scribble in the circle. Your line gives a number, the device adds a surprise. That many fields are counted.'],
+coin:['Münze','Coin'],die:['Würfel','Die'],twelve:['1 bis 12','1 to 12'],
+draw:['Kritzeln','Scribble'],longer:['Etwas länger','A bit longer'],stroke:['Dein Strich','Your scribble'],surprise:['Überraschung','Surprise'],fields:['Felder','Fields'],
+proof:['Kann man zielen? Probier es aus.','Can you aim? Try it.'],before:['Erst kritzeln, dann denselben Strich 1.000 Mal wiederholen.','Scribble first, then repeat the same line 1,000 times.'],
+after:['Immer derselbe Strich, trotzdem kommt jedes Feld etwa gleich oft.','Always the same line, still every field comes up about equally often.'],run:['Denselben Strich 1.000 Mal','Same line 1,000 times'],
+code:['Code auf GitHub','Code on GitHub'],game:['Im Spiel: Wortwirbel','In a game: Wortwirbel'],legal:['Impressum und Datenschutz','Imprint and privacy'],done:['Fertig','Done'],pad:['Kritzelfläche. Mit der Tastatur: Leertaste halten und loslassen','Drawing area. With the keyboard: hold the space bar, then let go']};
+const LEGAL=[
+[['Über dieses Projekt','Ein privates Projekt von mir. Kostenlos, ohne Anmeldung, ohne Werbung und ohne Verbindung zu meinem Arbeitgeber.','Tobias Vatheuer, München (LinkedIn)','https://de.linkedin.com/in/tobias-vatheuer-aa22851a0'],['Datenschutz','Deine Kritzeleien bleiben in deinem Browser und werden nicht gespeichert. Es gibt kein Tracking von mir und keine Cookies. Die Seite läuft bei GitHub Pages, dort fallen technische Zugriffsdaten wie die IP-Adresse an.','Datenschutzerklärung von GitHub','https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'],['Nutzung','Nutze, verändere und teile den Code, wie du magst. Alles kommt so, wie es ist, ohne Gewähr. Nicht für Passwörter, Verschlüsselung oder Glücksspiel um Geld gedacht. Meine Haftung ist ausgeschlossen, soweit das Gesetz es erlaubt, also nicht bei Vorsatz, grober Fahrlässigkeit oder Personenschäden.'],['Lizenzen','Code: MIT-Lizenz. Schrift Familjen Grotesk: SIL Open Font License 1.1. Icon von Lucide: ISC-Lizenz. Entstanden per Vibe Coding mit Claude Opus 5.6.']],
+[['About','A private project of mine. Free, no account, no ads, not connected to my employer.','Tobias Vatheuer, Munich (LinkedIn)','https://de.linkedin.com/in/tobias-vatheuer-aa22851a0'],['Privacy','Your scribbles stay in your browser and are not saved. I do not track anything and set no cookies. The page runs on GitHub Pages, which processes technical access data such as the IP address.','GitHub privacy policy','https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'],['Use','Use, change and share the code as you like. Everything comes as it is, without warranty. Not meant for passwords, encryption or gambling for money. My liability is excluded as far as the law allows, so not for intent, gross negligence or personal injury.'],['Licences','Code: MIT License. Font Familjen Grotesk: SIL Open Font License 1.1. Icon by Lucide: ISC License. Made by vibe coding with Claude Opus 5.6.']]];
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let l=navigator.language.startsWith('de')?0:1,n=6,at=0,stroke=0,busy=false,timer=0,state='draw';
+const T=k=>TX[k][l];
+function ring(){
+  const r=n>6?21:27;
+  $('ring').innerHTML=Array.from({length:n},(_,i)=>{const w=i/n*2*Math.PI;return`<g class="${i+1===at?'at':''}" transform="translate(${200+168*Math.sin(w)} ${200-168*Math.cos(w)})"><circle r="${r}"/><text y="7">${i+1}</text></g>`}).join('');
+}
+function mid(){$('mid').textContent=state==='big'?at:state?T(state):'';$('mid').setAttribute('class',state==='big'?'big':'');$('mid').setAttribute('y',state==='big'?232:208)}
+function bars(c){const m=c?Math.max(...c):1;$('bars').innerHTML=Array.from({length:n},(_,i)=>`<div data-n="${i+1}" ${c?`title="${c[i]}"`:''} style="height:${c?c[i]/m*100:0}%"></div>`).join('');$('note').textContent=T(c?'after':'before')}
+function clear(){clearTimeout(timer);busy=false;at=0;stroke=0;state='draw';$('line').setAttribute('d','');for(const i of'abc')$(i).textContent='–';ring();mid();bars()}
+function words(){document.documentElement.lang=['de','en'][l];document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+  $('pad').setAttribute('aria-label',T('pad'));$('lang').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>'+['DE','EN'][l];$('lang').setAttribute('aria-label',['Sprache: Deutsch. Switch to English','Language: English. Auf Deutsch umstellen'][l]);
+  $('text').innerHTML=LEGAL[l].map(([h,p,a,u])=>`<h3>${h}</h3><p>${p}</p>${u?`<a href="${u}" target="_blank" rel="noopener">${a}</a>`:''}`).join('');
+  document.querySelectorAll('#seg button').forEach((b,i)=>{const on=+b.dataset.n===n;b.setAttribute('aria-pressed',on);if(on)$('seg').firstChild.style.transform=`translateX(${i*100}%)`});mid()}
+const path=p=>{const k=400/$('pad').getBoundingClientRect().width;$('line').setAttribute('d',p.length?'M'+p.map(q=>`${(q.x*k).toFixed(1)} ${(q.y*k).toFixed(1)}`).join('L'):'')};
+scribble($('pad'),s=>{
+  if(busy)return;busy=true;stroke=s.stroke;s.int(1,n);const r=s.last;
+  $('a').textContent=r.stroke;$('b').textContent=r.surprise;$('c').textContent=r.total;state='';mid();
+  let k=0;const end=()=>{busy=false;state='big';$('line').setAttribute('d','');ring();mid();bars()};
+  if(calm){at=r.field;end();return}
+  const step=()=>{k++;at=(k-1)%n+1;ring();if(k>=r.total){timer=setTimeout(end,250);return}const left=r.total-k;timer=setTimeout(step,Math.max(12,Math.min(260,900/(left+2)+1200/r.total*.4)))};step();
+},{draw(p){if(busy)return;if(state!==''){state='';at=0;ring();mid()}path(p)},tooShort(){if(busy)return;path([]);state='longer';mid()}});
+$('run').onclick=()=>{const c=Array(n).fill(0),s=stroke||20;for(let i=0;i<1000;i++)c[count(s,n).field-1]++;bars(c)};
+$('seg').onclick=e=>{if(e.target.dataset.n){n=+e.target.dataset.n;clear();words()}};
+$('lang').onclick=()=>{l=1-l;words();bars()};
+$('legal').onclick=()=>$('info').showModal();$('done').onclick=()=>$('info').close();
+clear();words();
+</script></body></html>

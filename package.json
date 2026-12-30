@@ -1,0 +1,17 @@
+{
+  "name": "scribble-random",
+  "version": "1.0.0",
+  "description": "Fair random numbers people can follow: your scribble plus a surprise, counted around a ring",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "types": "./src/index.d.ts",
+  "files": ["src"],
+  "sideEffects": false,
+  "keywords": ["random", "fair", "scribble", "draw", "dice", "spinner", "wheel", "game"],
+  "homepage": "https://iw-tv.github.io/scribble-random/",
+  "repository": { "type": "git", "url": "git+https://github.com/iw-TV/scribble-random.git" },
+  "scripts": { "test": "node --test tests/unit.test.mjs && node tests/smoke.mjs" },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "playwright": "^1.66.1" }
+}
