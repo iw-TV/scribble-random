@@ -1,6 +1,6 @@
 // scribble-random: fair random numbers that people can follow.
 // your scribble (a number) + a surprise from the browser = how many fields to count
-// MIT License, (c) 2026 Tobi
+// MIT License, (c) 2026 Tobias Vatheuer, https://github.com/iw-TV/scribble-random
 
 /** Whole number from 0 to n - 1 from the browser's secure generator, every value equally likely. */
 export function below(n) {

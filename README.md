@@ -62,8 +62,12 @@ npx playwright install chromium   # once
 npm test
 ```
 
-## Contact and license
+## Contact
 
 Tobias Vatheuer, Munich: [LinkedIn](https://de.linkedin.com/in/tobias-vatheuer-aa22851a0). A private project, not connected to my employer. Made for the word game [Wortwirbel](https://github.com/iw-TV/wortwirbel).
 
-Code: MIT, see [LICENSE](LICENSE). Font: [SIL Open Font License 1.1](licenses/familjen-grotesk-OFL.txt). Icon by Lucide: [ISC](licenses/lucide-ISC-MIT.txt). Vibe coded with Claude Opus 5.6.
+## License
+
+Code: MIT, see [LICENSE](LICENSE). Fonts and other parts by third parties keep their own licences, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Vibe coded with Claude Opus 5.6.
